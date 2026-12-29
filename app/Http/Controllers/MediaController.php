@@ -7,6 +7,7 @@ use App\Http\Resources\MediaResource;
 use App\Models\Media;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class MediaController extends Controller
 {
@@ -23,9 +24,19 @@ class MediaController extends Controller
 
     public function store(StoreMediaRequest $request): JsonResponse
     {
-        $media = Media::create($request->validated());
+    $data = $request->validated();
 
-        return (new MediaResource($media))->response()->setStatusCode(201);
+    if ($request->hasFile('thumbnail')) {
+        $data['thumbnail'] = $request
+            ->file('thumbnail')
+            ->store('thumbnails', 'public');
+    }
+
+    $media = Media::create($data);
+
+    return (new MediaResource($media))
+        ->response()
+        ->setStatusCode(201);
     }
 
     public function show(Media $media): MediaResource
@@ -33,17 +44,38 @@ class MediaController extends Controller
         return new MediaResource($media->load('users'));
     }
 
-    public function update(StoreMediaRequest $request, Media $media): MediaResource
+   public function update(StoreMediaRequest $request, Media $media): MediaResource
     {
-        $media->update($request->validated());
+    $data = $request->validated();
+    $oldThumbnail = $media->thumbnail;
 
-        return new MediaResource($media);
+    if ($request->hasFile('thumbnail')) {
+        $data['thumbnail'] = $request
+            ->file('thumbnail')
+            ->store('thumbnails', 'public');
+    }
+
+    $media->update($data);
+
+    if ($request->hasFile('thumbnail') && $oldThumbnail) {
+        Storage::disk('public')->delete($oldThumbnail);
+    }
+
+    return new MediaResource($media);
     }
 
     public function destroy(Media $media): JsonResponse
     {
-        $media->delete();
+    $thumbnail = $media->thumbnail;
 
-        return response()->json(['message' => 'Media berhasil dihapus']);
+    $media->delete();
+
+    if ($thumbnail) {
+        Storage::disk('public')->delete($thumbnail);
+    }
+
+    return response()->json([
+        'message' => 'Media berhasil dihapus'
+    ]);
     }
 }

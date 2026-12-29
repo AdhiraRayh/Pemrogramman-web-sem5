@@ -10,8 +10,15 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        User::factory()->create(['name' => 'Alice', 'email' => 'alice@example.com']);
-        User::factory()->create(['name' => 'Budi',  'email' => 'budi@example.com']);
+    User::firstOrCreate(
+    ['email' => 'alice@example.com'],
+    ['name' => 'Alice', 'password' => bcrypt('password')]
+    );
+
+    User::firstOrCreate(
+    ['email' => 'budi@example.com'],
+    ['name' => 'Budi', 'password' => bcrypt('password')]
+);
 
         $items = [
             ['Cowboy Bebop',     'anime',       ['Action', 'Adventure', 'Science Fiction'], 8.2, 1998, 26],
@@ -22,10 +29,16 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($items as [$title, $type, $genres, $score, $year, $units]) {
-            Media::create([
-                'title' => $title, 'type' => $type, 'genres' => $genres,
-                'score' => $score, 'year' => $year, 'total_units' => $units,
-            ]);
-        }
+        Media::firstOrCreate(
+        ['title' => $title],
+            [
+            'type' => $type,
+            'genres' => $genres,
+            'score' => $score,
+            'year' => $year,
+            'total_units' => $units,
+            ]
+        );
+    }
     }
 }

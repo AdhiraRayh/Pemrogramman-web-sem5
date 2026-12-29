@@ -24,6 +24,7 @@ class StoreMediaRequest extends FormRequest
                 'score'       => ['nullable', 'numeric', 'between:0,10'],
                 'year'        => ['nullable', 'integer', 'between:1900,2100'],
                 'total_units' => ['nullable', 'integer', 'min:1'],
+                'thumbnail'   => ['sometimes','required', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:10240'],
             ];
         }
 
@@ -37,6 +38,7 @@ class StoreMediaRequest extends FormRequest
             'score'       => ['sometimes', 'nullable', 'numeric', 'between:0,10'],
             'year'        => ['sometimes', 'nullable', 'integer', 'between:1900,2100'],
             'total_units' => ['sometimes', 'nullable', 'integer', 'min:1'],
+            'thumbnail'   => ['sometimes', 'required', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:10240'],
         ];
     }
 

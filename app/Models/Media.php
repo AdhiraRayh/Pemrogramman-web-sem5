@@ -10,7 +10,7 @@ class Media extends Model
 {
     protected $table = 'media';
 
-    protected $fillable = ['title', 'type', 'genres', 'score', 'year', 'total_units'];
+    protected $fillable = ['title', 'type', 'genres', 'score', 'year', 'total_units','thumbnail'];
 
     protected function casts(): array
     {

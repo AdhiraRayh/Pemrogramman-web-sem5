@@ -19,6 +19,11 @@ class MediaResource extends JsonResource
             'total_units' => $this->total_units,
             'users'       => UserResource::collection($this->whenLoaded('users')),
             'created_at'  => $this->created_at,
+            'thumbnail' => $this->thumbnail,
+
+            'thumbnail_url' => $this->thumbnail
+            ? asset('storage/' . $this->thumbnail)
+            : null,
         ];
     }
 }

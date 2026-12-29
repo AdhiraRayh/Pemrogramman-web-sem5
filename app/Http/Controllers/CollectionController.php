@@ -12,6 +12,11 @@ class CollectionController extends Controller
 {
     public function store(Request $request, User $user): JsonResponse
     {
+        if (auth('api')->id() != $user->id) {
+            return response()->json([
+                'message' => 'Forbidden'
+            ], 403);
+        }
         $data = $request->validate([
             'media_id' => ['required', 'integer', 'exists:media,id'],
         ]);
@@ -27,10 +32,18 @@ class CollectionController extends Controller
             'message' => 'Media ditambahkan ke koleksi',
             'data'    => new UserResource($user->load('media')),
         ], 201);
+
+
     }
 
     public function destroy(User $user, Media $media): JsonResponse
     {
+        if (auth('api')->id() != $user->id) {
+            return response()->json([
+                'message' => 'Forbidden'
+            ], 403);
+        }
+
         if (! $user->media()->wherePivot('media_id', $media->id)->exists()) {
             return response()->json(['message' => 'Media tidak ada di koleksi pengguna'], 404);
         }
